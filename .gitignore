@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.next/
+.env
+*.db
+*.db-journal
+uploads/
+tools/
