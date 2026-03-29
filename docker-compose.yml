@@ -1,0 +1,43 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - DATABASE_URL=file:./dev.db
+      - PEXELS_API_KEY=${PEXELS_API_KEY:-}
+      - MINIMAX_API_KEY=${MINIMAX_API_KEY:-}
+      - WHISPER_BIN_PATH=./tools/whisper.cpp/main
+      - WHISPER_MODEL_PATH=./tools/models/ggml-base.bin
+      - FFMPEG_PATH=ffmpeg
+      - PORT=3001
+    volumes:
+      - backend-uploads:/app/uploads
+      - backend-data:/app/data
+    deploy:
+      resources:
+        limits:
+          memory: 8g
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:3001/api
+    depends_on:
+      - backend
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+    restart: unless-stopped
+
+volumes:
+  backend-uploads:
+  backend-data:
